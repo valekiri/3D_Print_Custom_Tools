@@ -213,11 +213,9 @@ $('dl').addEventListener('click',async()=>{
     const p=P(),b=build(p),inner=await make3mf(b);
     const tri=[b.hs,b.is,b.dg,b.cv].reduce((a,m)=>a+(m?m.T.length/3:0),0);
     const name=`house-number-${p.text.replace(/[^\w-]/g,'')}`;
-    const outer=await zip([{name:name+'.3mf',data:inner}]);
-    const dls=await claude.use('downloads');
-    if(!dls){msg.textContent='Downloads are not available in this view. Open the artifact in claude.ai to save the file.';return}
-    await dls.save({filename:name+'-3mf.zip',data:outer});
-    msg.textContent=`Done: ${tri|0} triangles. Unzip and open the .3mf.`;
+    const url=URL.createObjectURL(new Blob([inner],{type:'model/3mf'})),a=document.createElement('a');
+    a.href=url;a.download=name+'.3mf';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);
+    msg.textContent=`Done: ${tri|0} triangles, saved as ${name}.3mf.`;
   }catch(e){msg.textContent=e&&e.code==='declined'?'Download cancelled.':'Could not build or save the file ('+((e&&e.message)||e)+').'}
 });
 update();
