@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Backlit House Number Generator</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f6f5f1;--card:#fff;--tx:#1c1c1a;--mu:#6b6a64;--bd:#dcdad2;--ac:#c2410c;--pv:#15151a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171716;--card:#222220;--tx:#eeede8;--mu:#9a988f;--bd:#3a3935;--ac:#fb923c}}
+:root[data-theme="dark"]{--bg:#171716;--card:#222220;--tx:#eeede8;--mu:#9a988f;--bd:#3a3935;--ac:#fb923c}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1000px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:22px;margin:0 0 4px}p.s{color:var(--mu);margin:0 0 16px}
+.g{display:grid;grid-template-columns:300px 1fr;gap:16px}
+@media(max-width:760px){.g{grid-template-columns:1fr}}
+.c{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px}
+label{display:block;font-size:12px;color:var(--mu);margin:10px 0 3px}
+input,select{width:100%;padding:7px 9px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit}
+input[type=checkbox]{width:auto}input[type=color]{padding:2px;height:34px}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+button{width:100%;margin-top:14px;padding:11px;border:0;border-radius:9px;background:var(--ac);color:#fff;font-size:15px;font-weight:600;font-family:inherit;cursor:pointer}
+canvas{width:100%;height:auto;border-radius:10px;background:var(--pv);display:block}
+.st{font-size:13px;color:var(--mu);margin-top:10px}.st b{color:var(--tx)}
+.n{font-size:13px;color:var(--mu);margin-top:12px;line-height:1.5;padding-left:18px}.n li{margin:4px 0}
+#msg{margin-top:8px;font-size:13px;color:var(--ac)}
+</style></head><body><main>
+<h1>Backlit house number generator</h1>
+<p class="s">Type your number, tune the sign, and download a 3MF with a housing, hollow digit inserts and a snap-in back cover.</p>
+<div class="g">
+<div class="c">
+<label>House number or text</label><input id="text" value="42" maxlength="8">
+<div class="r2"><div><label>Font</label><select id="font">
+<option>Arial Black, Arial, sans-serif</option><option>Impact, Arial Narrow, sans-serif</option><option>Verdana, sans-serif</option><option>Trebuchet MS, sans-serif</option><option>Georgia, serif</option><option>Courier New, monospace</option></select></div>
+<div><label>Bold</label><input type="checkbox" id="bold" checked></div></div>
+<div class="r2"><div><label>Digit height (mm)</label><input id="dh" type="number" value="80" min="20" max="250"></div>
+<div><label>Margin (mm)</label><input id="mg" type="number" value="14" min="4" max="60"></div></div>
+<div class="r2"><div><label>Corner radius (mm)</label><input id="cr" type="number" value="8" min="0" max="40"></div>
+<div><label>Resolution</label><select id="res"><option value="0.4">0.4 mm (fast, rough)</option><option value="0.3">0.3 mm</option><option value="0.2" selected>0.2 mm (smooth)</option><option value="0.1">0.1 mm (very smooth, slower)</option></select></div></div>
+<div class="r2"><div><label>Plate thickness (mm)</label><input id="pt" type="number" value="3" step="0.2" min="1.2"></div>
+<div><label>Digit relief in front (mm)</label><input id="rl" type="number" value="4" step="0.5" min="0" max="20"></div></div>
+<div class="r2"><div><label>Insert clearance per side (mm)</label><input id="cl" type="number" value="0.15" step="0.05" min="0" max="0.6"></div>
+<div><label>Digit wall (mm)</label><input id="dw" type="number" value="1.2" step="0.4" min="0.8"></div></div>
+<div class="r2"><div><label>Digit front skin (mm)</label><input id="fs" type="number" value="1" step="0.2" min="0.4"></div>
+<div><label>Back lip width (mm)</label><input id="lw" type="number" value="2" step="0.5" min="1"></div></div>
+<div class="r2"><div><label>Back lip thickness (mm)</label><input id="lt" type="number" value="1.2" step="0.2" min="0.6"></div>
+<div><label>LED depth (mm)</label><input id="dp" type="number" value="16" min="8" max="50"></div></div>
+<div class="r2"><div><label>Housing wall (mm)</label><input id="wl" type="number" value="2.4" step="0.4" min="1.6"></div>
+<div><label>Back cover (mm)</label><input id="bt" type="number" value="2" step="0.4" min="1.2"></div></div>
+<div class="r2"><div><label>LED strip width (mm)</label><input id="sw" type="number" value="10" step="0.5" min="2" max="12"></div>
+<div><label>LED groove depth (mm)</label><input id="gp" type="number" value="1.2" step="0.2" min="0.4" max="3"></div></div>
+<div class="r2"><div><label>Strips per digit</label><input id="ns" type="number" value="3" min="1" max="5"></div><div></div></div>
+<div class="r2"><div><label>Preview glow</label><input id="lc" type="color" value="#ffd9a0"></div>
+<div><label>Backlight on</label><input type="checkbox" id="lit" checked></div></div>
+<button id="dl">Download 3MF</button><div id="msg"></div>
+</div>
+<div class="c"><canvas id="pv"></canvas><div class="st" id="st"></div>
+<ul class="n">
+<li><b>Housing (dark):</b> the front plate and perimeter walls print as one piece, front-face down, with digit-shaped cavities cut through the plate. The open back has four small notches inside the long walls.</li>
+<li><b>Digit inserts (white or translucent):</b> hollow shells with a thin front skin that glows and a lip around the open back. Push each one into its cavity from behind; the lip stops it against the plate. Printed front-face down, the lip overhangs about 2 mm, which most printers handle.</li>
+<li><b>Counter pieces (dark):</b> 0, 4, 6, 8 and 9 leave a small piece inside the loop. Lay the housing front-down, drop these into the loops, then press the digits in from behind. The digit lips hold them.</li>
+<li><b>Back cover (dark):</b> it presses into the housing opening and snaps into the notches with its bumps. Its inner face has straight vertical grooves behind every digit (3 per digit by default) for your LED strips, cut to the digit height. It has a cable hole and four screw holes in the margins above and below the digits, clear of the LED grooves, so you can screw it to the wall first and snap the housing on.</li>
+<li><b>Slicer:</b> assign each object its own filament. The objects are named by color and laid out in rows.</li></ul></div>
+</div></main>
+<script>
+const $=id=>document.getElementById(id),num=id=>+$(id).value;
+const P=()=>({text:$('text').value.trim()||'0',font:$('font').value,bold:$('bold').checked,dh:num('dh'),mg:num('mg'),cr:num('cr'),r:num('res'),pt:num('pt'),rl:Math.max(num('rl'),0),cl:Math.max(num('cl'),0),dw:Math.max(num('dw'),0.4),fs:num('fs'),lw:num('lw'),lt:num('lt'),dp:num('dp'),wl:num('wl'),bt:Math.max(num('bt'),num('gp')+1),sw:num('sw'),gp:num('gp'),ns:Math.max(1,Math.round(num('ns')))});
+const dpOf=p=>Math.max(p.dp,p.bt+3);
+function layout(p){
+  const q=document.createElement('canvas').getContext('2d');
+  q.font=(p.bold?'bold ':'')+'100px '+p.font;
+  const m=q.measureText(p.text),a=m.actualBoundingBoxAscent,d=m.actualBoundingBoxDescent,k=p.dh/(a+d);
+  const tW=(m.actualBoundingBoxLeft+m.actualBoundingBoxRight)*k,Wm=tW+2*p.mg,Hm=p.dh+2*p.mg;
+  return {sz:100*k,tW,Wm,Hm,bl:m.actualBoundingBoxLeft*k,asc:a*k,W:Math.ceil(Wm/p.r),H:Math.ceil(Hm/p.r)};
+}
+function maskOf(p,L){
+  const c=document.createElement('canvas');c.width=L.W;c.height=L.H;
+  const x=c.getContext('2d',{willReadFrequently:true});
+  x.font=(p.bold?'bold ':'')+(L.sz/p.r)+'px '+p.font;x.textBaseline='alphabetic';x.fillStyle='#000';
+  x.translate(L.W,0);x.scale(-1,1); // mirrored on purpose: the front face is on the bed, so it reads correctly from the front
+  const tx=((L.Wm-L.tW)/2+L.bl)/p.r,ty=((L.Hm-p.dh)/2+L.asc)/p.r;
+  const rd=()=>{const d=x.getImageData(0,0,L.W,L.H).data,m=new Uint8Array(L.W*L.H);for(let j=0;j<L.H;j++)for(let i=0;i<L.W;i++)m[j*L.W+i]=d[((L.H-1-j)*L.W+i)*4+3]>127?1:0;return m}; // j grows upward
+  const g=(lw,op)=>{x.globalCompositeOperation='source-over';x.clearRect(0,0,L.W,L.H);x.fillText(p.text,tx,ty);if(lw>0){x.globalCompositeOperation=op;x.lineJoin='round';x.strokeStyle='#000';x.lineWidth=2*lw/p.r;x.strokeText(p.text,tx,ty)}x.globalCompositeOperation='source-over';return rd()};
+  // m: digit shape, cav: grown by clearance (cavity in plate), er: shrunk by wall (hollow), fl: grown by clearance + lip width
+  return {m:g(0),cav:g(p.cl,'source-over'),er:g(p.dw,'destination-out'),fl:g(p.cl+p.lw,'source-over')};
+}
+const inRR=(x,y,w,h,r)=>{const qx=Math.max(r-x,0,x-(w-r)),qy=Math.max(r-y,0,y-(h-r));return x>=0&&y>=0&&x<=w&&y<=h&&qx*qx+qy*qy<=r*r};
+// Builds a mesh from slabs: zs are z breakpoints, fn(i,j,k) says whether cell (i,j) is solid in slab k
+function voxMesh(W,H,zs,fn,r){
+  const N=zs.length-1,S=new Uint8Array(W*H*N);let any=0;
+  for(let k=0;k<N;k++)for(let j=0;j<H;j++)for(let i=0;i<W;i++)if(fn(i,j,k,(zs[k]+zs[k+1])/2)){S[(k*H+j)*W+i]=1;any=1}
+  if(!any)return null;
+  const at=(i,j,k)=>i<0||j<0||k<0||i>=W||j>=H||k>=N?0:S[(k*H+j)*W+i];
+  const V=[],T=[],mp=new Map();
+  const v=(i,j,k)=>{const q=(k*(H+1)+j)*(W+1)+i;let n=mp.get(q);if(n===undefined){n=V.length/3;mp.set(q,n);V.push(+(i*r).toFixed(3),+(j*r).toFixed(3),+zs[k].toFixed(3))}return n};
+  const quad=(a,b,c,d)=>T.push(a,b,c,a,c,d);
+  for(let k=0;k<N;k++)for(let j=0;j<H;j++){
+    let i=0;
+    while(i<W){if(!(at(i,j,k)&&!at(i,j,k+1))){i++;continue}let e=i;while(at(e+1,j,k)&&!at(e+1,j,k+1))e++;quad(v(i,j,k+1),v(e+1,j,k+1),v(e+1,j+1,k+1),v(i,j+1,k+1));i=e+1}
+    i=0;
+    while(i<W){if(!(at(i,j,k)&&!at(i,j,k-1))){i++;continue}let e=i;while(at(e+1,j,k)&&!at(e+1,j,k-1))e++;quad(v(i,j,k),v(i,j+1,k),v(e+1,j+1,k),v(e+1,j,k));i=e+1}
+    for(i=0;i<W;i++){
+      if(!at(i,j,k))continue;
+      if(!at(i+1,j,k))quad(v(i+1,j,k),v(i+1,j+1,k),v(i+1,j+1,k+1),v(i+1,j,k+1));
+      if(!at(i-1,j,k))quad(v(i,j,k),v(i,j,k+1),v(i,j+1,k+1),v(i,j+1,k));
+      if(!at(i,j+1,k))quad(v(i+1,j+1,k),v(i,j+1,k),v(i,j+1,k+1),v(i+1,j+1,k+1));
+      if(!at(i,j-1,k))quad(v(i,j,k),v(i+1,j,k),v(i+1,j,k+1),v(i,j,k+1));
+    }
+  }
+  return {V,T};
+}
+// LED strip channels: the same set of straight vertical grooves behind every digit, as tall as the digit
+function grooveMask(p,L){
+  const q=document.createElement('canvas').getContext('2d');q.font=(p.bold?'bold ':'')+'100px '+p.font;
+  const k=L.sz/100,org=(L.Wm-L.tW)/2+L.bl,ch=[],gw=p.sw+0.4;
+  [...p.text].forEach((c,idx)=>{if(!c.trim())return;const a=q.measureText(p.text.slice(0,idx)).width,t=q.measureText(c);
+    ch.push({cx:org+k*(a+(t.actualBoundingBoxRight-t.actualBoundingBoxLeft)/2),w:k*(t.actualBoundingBoxRight+t.actualBoundingBoxLeft)})});
+  const cell=Math.max(0,...ch.map(c=>c.w)),pitch=Math.max(gw+2,cell/p.ns),y0=(L.H*p.r-p.dh)/2,y1=y0+p.dh,g=new Uint8Array(L.W*L.H);
+  for(const c of ch)for(let s=0;s<p.ns;s++){
+    const xm=L.W*p.r-(c.cx+(s-(p.ns-1)/2)*pitch); // mirrored like the digits
+    for(let j=0;j<L.H;j++){const y=(j+.5)*p.r;if(y<y0||y>y1)continue;for(let i=0;i<L.W;i++)if(Math.abs((i+.5)*p.r-xm)<gw/2)g[j*L.W+i]=1}
+  }
+  return g;
+}
+function build(p){
+  const L=layout(p),{W,H}=L,r=p.r,{m,cav,er,fl}=maskOf(p,L),n=W*H,grov=grooveMask(p,L,m);
+  const Wm=W*r,Hm=H*r,rad=Math.min(p.cr,Wm/2,Hm/2),wl=p.wl,inr=Math.max(rad-wl,0);
+  const D=+(p.rl+p.pt).toFixed(3),Z=+(p.pt+dpOf(p)).toFixed(3),sh=1.2,cvc=0.2,gd=0.6,gw=8;
+  const zc1=+(Z-sh).toFixed(3),zc0=+(zc1-p.bt-0.3).toFixed(3),fs=Math.min(p.fs,D-0.2);
+  const cxs=[Wm*0.25,Wm*0.75];
+  const band=x=>cxs.some(c=>Math.abs(x-c)<gw/2);
+  const my=(wl+(Hm-p.dh)/2)/2; // middle of the margin below/above the digits, where no LED groove runs
+  const holes=[[Wm/2,my,4],[Wm*0.18,Hm-my,2.2],[Wm*0.82,Hm-my,2.2],[Wm*0.18,my,2.2],[Wm*0.82,my,2.2]];
+  const rr=new Uint8Array(n),ring=new Uint8Array(n),plate=new Uint8Array(n),grv=new Uint8Array(n),seen=new Uint8Array(n),st=[];
+  for(let j=0;j<H;j++)for(let i=0;i<W;i++){
+    const x=(i+.5)*r,y=(j+.5)*r,q=j*W+i;if(!inRR(x,y,Wm,Hm,rad))continue;
+    rr[q]=1;plate[q]=cav[q]?0:1;
+    if(!inRR(x-wl,y-wl,Wm-2*wl,Hm-2*wl,inr)){ring[q]=1;seen[q]=1;st.push(q);
+      if(band(x)&&((y>Hm-wl&&y<Hm-wl+gd)||(y<wl&&y>wl-gd)))grv[q]=1}
+  }
+  const nb=t=>{if(plate[t]&&!seen[t]){seen[t]=1;st.push(t)}};
+  while(st.length){const q=st.pop(),i=q%W,j=(q/W)|0;if(i>0)nb(q-1);if(i<W-1)nb(q+1);if(j>0)nb(q-W);if(j<H-1)nb(q+W)}
+  const isl=new Uint8Array(n);for(let q=0;q<n;q++)isl[q]=plate[q]&&!seen[q]?1:0; // loose pieces inside 0 4 6 8 9
+  const hs=voxMesh(W,H,[0,p.pt,zc0,zc1,Z],(i,j,k,z)=>{const q=j*W+i;if(ring[q])return !(grv[q]&&z>zc0&&z<zc1);return plate[q]&&!isl[q]&&z<p.pt},r);
+  const is=voxMesh(W,H,[0,p.pt],(i,j)=>isl[j*W+i],r);
+  const dg=voxMesh(W,H,[0,fs,D,+(D+p.lt).toFixed(3)],(i,j,k)=>{const q=j*W+i;return k==0?m[q]:k==1?m[q]&&!er[q]:fl[q]&&!er[q]},r);
+  const czs=[...new Set([0,+(p.bt/2).toFixed(3),+(p.bt-p.gp).toFixed(3),p.bt])].sort((a,b)=>a-b);
+  const cv=voxMesh(W,H,czs,(i,j,k,z)=>{
+    const x=(i+.5)*r,y=(j+.5)*r;
+    if(holes.some(([hx,hy,hr])=>(x-hx)**2+(y-hy)**2<hr*hr))return 0;
+    if(inRR(x-wl-cvc,y-wl-cvc,Wm-2*wl-2*cvc,Hm-2*wl-2*cvc,Math.max(inr-cvc,0)))return z>p.bt-p.gp&&grov[j*W+i]?0:1;
+    if(!band(x))return 0;
+    const pr=z<p.bt/2?gd-0.15:gd/2; // front half of each bump protrudes less so the cover slides in
+    return (y>Hm-wl-cvc-0.4&&y<Hm-wl+pr)||(y<wl+cvc+0.4&&y>wl-pr)?1:0;
+  },r);
+  return {hs,is,dg,cv,Wm,Hm};
+}
+const CT=new Uint32Array(256).map((_,n)=>{let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;return c>>>0});
+const crc=b=>{let c=-1;for(let i=0;i<b.length;i++)c=CT[(c^b[i])&255]^(c>>>8);return(c^-1)>>>0};
+async function zip(files,deflate){
+  const enc=new TextEncoder(),parts=[],cd=[];let off=0;
+  for(const f of files){
+    const nm=enc.encode(f.name),raw=typeof f.data==='string'?enc.encode(f.data):f.data,c=crc(raw);let d=raw,meth=0;
+    if(deflate&&window.CompressionStream){d=new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());meth=8}
+    const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(8,meth,true);h.setUint32(14,c,true);h.setUint32(18,d.length,true);h.setUint32(22,raw.length,true);h.setUint16(26,nm.length,true);
+    parts.push(new Uint8Array(h.buffer),nm,d);
+    const e=new DataView(new ArrayBuffer(46));e.setUint32(0,0x02014b50,true);e.setUint16(4,20,true);e.setUint16(6,20,true);e.setUint16(10,meth,true);e.setUint32(16,c,true);e.setUint32(20,d.length,true);e.setUint32(24,raw.length,true);e.setUint16(28,nm.length,true);e.setUint32(42,off,true);
+    cd.push(new Uint8Array(e.buffer),nm);off+=30+nm.length+d.length;
+  }
+  const cs=cd.reduce((a,x)=>a+x.length,0),en=new DataView(new ArrayBuffer(22));
+  en.setUint32(0,0x06054b50,true);en.setUint16(8,files.length,true);en.setUint16(10,files.length,true);en.setUint32(12,cs,true);en.setUint32(16,off,true);
+  return new Uint8Array(await new Blob([...parts,...cd,new Uint8Array(en.buffer)]).arrayBuffer());
+}
+function objXml(id,name,pi,m){
+  const vs=[],ts=[];
+  for(let i=0;i<m.V.length;i+=3)vs.push(`<vertex x="${m.V[i]}" y="${m.V[i+1]}" z="${m.V[i+2]}"/>`);
+  for(let i=0;i<m.T.length;i+=3)ts.push(`<triangle v1="${m.T[i]}" v2="${m.T[i+1]}" v3="${m.T[i+2]}"/>`);
+  return `<object id="${id}" type="model" name="${name}" pid="1" pindex="${pi}"><mesh><vertices>${vs.join('')}</vertices><triangles>${ts.join('')}</triangles></mesh></object>`;
+}
+async function make3mf(b){
+  const gap=12,rows=[
+    [2,'Housing - front plate and walls (dark filament)',0,b.hs,0],
+    [5,'Counter pieces for 0 4 6 8 9 (dark filament)',0,b.is,0],
+    [4,'Digit inserts - hollow with back lip (white or translucent filament)',1,b.dg,1],
+    [3,'Back cover with snap bumps (dark filament)',0,b.cv,2]].filter(o=>o[3]);
+  const model=`<?xml version="1.0" encoding="UTF-8"?><model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02"><resources><basematerials id="1"><base name="Dark body" displaycolor="#222222"/><base name="White digits" displaycolor="#FFFFFF"/></basematerials>${rows.map(o=>objXml(o[0],o[1],o[2],o[3])).join('')}</resources><build>${rows.map(o=>`<item objectid="${o[0]}" transform="1 0 0 0 1 0 0 0 1 0 ${(o[4]*(b.Hm+gap)).toFixed(2)} 0"/>`).join('')}</build></model>`;
+  return zip([
+    {name:'[Content_Types].xml',data:'<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/></Types>'},
+    {name:'_rels/.rels',data:'<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>'},
+    {name:'3D/3dmodel.model',data:model}],true);
+}
+function preview(p,L){
+  const c=$('pv'),w=900,h=Math.round(w*L.Hm/L.Wm);c.width=w;c.height=h;
+  const x=c.getContext('2d'),k=w/L.Wm,rad=Math.min(p.cr,L.Wm/2,L.Hm/2)*k,lit=$('lit').checked,col=$('lc').value;
+  x.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--pv')||'#15151a';x.fillRect(0,0,w,h);
+  x.beginPath();x.roundRect(0,0,w,h,rad);x.fillStyle='#2b2b2e';x.fill();x.save();x.clip();
+  x.font=(p.bold?'bold ':'')+(L.sz*k)+'px '+p.font;x.textBaseline='alphabetic';
+  const tx=((L.Wm-L.tW)/2+L.bl)*k,ty=((L.Hm-p.dh)/2+L.asc)*k;
+  const n=Math.min(Math.round(p.rl*k*0.5),40),st=p.rl*k*0.5/Math.max(n,1),at=s=>[tx+s*st,ty+s*st];
+  x.shadowColor=lit?col:'rgba(0,0,0,.55)';x.shadowBlur=lit?55:18;x.fillStyle=lit?col:'#777';x.fillText(p.text,...at(n));x.shadowBlur=0;
+  for(let s=n;s>=0;s--){x.fillStyle=s?(lit?'#f0d9b4':'#bdbab0'):(lit?'#fff8ec':'#f4f2ea');x.fillText(p.text,...at(s))}
+  x.restore();
+}
+let timer;
+function update(){
+  const p=P(),L=layout(p);preview(p,L);
+  $('st').innerHTML=`Sign size: <b>${L.Wm.toFixed(0)} × ${L.Hm.toFixed(0)} mm</b> · total depth <b>${(p.rl+p.pt+dpOf(p)).toFixed(1)} mm</b> · grid ${L.W}×${L.H} cells`;
+}
+document.querySelectorAll('input,select').forEach(e=>e.addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(update,120)}));
+$('dl').addEventListener('click',async()=>{
+  const msg=$('msg');msg.textContent='Building mesh…';
+  try{
+    await new Promise(r=>setTimeout(r,30));
+    const p=P(),b=build(p),inner=await make3mf(b);
+    const tri=[b.hs,b.is,b.dg,b.cv].reduce((a,m)=>a+(m?m.T.length/3:0),0);
+    const name=`house-number-${p.text.replace(/[^\w-]/g,'')}`;
+    const outer=await zip([{name:name+'.3mf',data:inner}]);
+    const dls=await claude.use('downloads');
+    if(!dls){msg.textContent='Downloads are not available in this view. Open the artifact in claude.ai to save the file.';return}
+    await dls.save({filename:name+'-3mf.zip',data:outer});
+    msg.textContent=`Done: ${tri|0} triangles. Unzip and open the .3mf.`;
+  }catch(e){msg.textContent=e&&e.code==='declined'?'Download cancelled.':'Could not build or save the file ('+((e&&e.message)||e)+').'}
+});
+update();
+</script></body></html>

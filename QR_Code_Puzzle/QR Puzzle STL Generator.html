@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>QR Puzzle STL Generator</title>
+<style>
+:root{--bg:#f6f5f2;--fg:#1d1d1b;--mut:#6b6a66;--card:#fff;--bd:#d9d7d0;--ac:#c4501b;--acf:#fff;--stage:#cfd0cc;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171716;--fg:#ecebe7;--mut:#9b9a95;--card:#222221;--bd:#3a3a38;--ac:#e8754a;--acf:#1a1a19;--stage:#3b3c3a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#171716;--fg:#ecebe7;--mut:#9b9a95;--card:#222221;--bd:#3a3a38;--ac:#e8754a;--acf:#1a1a19;--stage:#3b3c3a;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:920px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:24px;margin:0 0 4px}p.s{color:var(--mut);margin:0 0 18px}
+.g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:16px}
+@media(max-width:720px){.g{grid-template-columns:1fr}}
+.c{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px}
+label{display:block;font-size:13px;color:var(--mut);margin:10px 0 3px}
+input,select{width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--fg);font:inherit}
+.r{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{margin-top:14px;padding:10px 14px;border:0;border-radius:8px;background:var(--ac);color:var(--acf);font:inherit;font-weight:600;cursor:pointer;width:100%}
+button.o{background:transparent;color:var(--fg);border:1px solid var(--bd)}
+#st{background:var(--stage);border-radius:8px;padding:10px;display:flex;justify-content:center}
+canvas{width:100%;max-width:480px;height:auto;display:block}
+.i{font-size:13px;color:var(--mut);margin-top:10px}.w{color:var(--ac)}
+ol{margin:6px 0 0;padding-left:18px;color:var(--mut);font-size:13px}
+</style></head><body><main>
+<h1>QR Puzzle STL Generator</h1>
+<p class="s">A jigsaw plate that hides a QR code. Solve the puzzle, scan the code.</p>
+<div class="g">
+<div class="c">
+<label for="t">QR content (URL or text)</label><input id="t" value="https://example.com">
+<div class="r"><div><label for="n">Pieces per side</label><input id="n" type="number" min="2" max="8" value="4"></div>
+<div><label for="s">Plate size (mm)</label><input id="s" type="number" min="30" max="250" value="90"></div>
+<div><label for="b">Base thickness (mm)</label><input id="b" type="number" step="0.1" min="1" value="2"></div>
+<div><label for="h">QR height (mm)</label><input id="h" type="number" step="0.1" min="0.2" value="0.6"></div>
+<div><label for="g">Piece gap (mm)</label><input id="g" type="number" step="0.05" min="0" max="0.6" value="0.2"></div>
+<div><label for="e">Error correction</label><select id="e"><option>L</option><option selected>M</option><option>Q</option><option>H</option></select></div>
+<div><label for="sd">Shape seed</label><input id="sd" type="number" value="7"></div>
+<div><label for="pb">Printer bed</label><select id="pb"><option value="256">256 × 256 mm (X1, P1, A1)</option><option value="180">180 × 180 mm (A1 mini)</option></select></div></div>
+<button id="go" class="o">Generate</button>
+<button id="dl">Download 3MF for Bambu Studio (.zip)</button>
+<div class="i" id="info"></div>
+<div class="i" id="msg"></div>
+</div>
+<div class="c"><div id="st"><canvas id="cv" width="480" height="480"></canvas></div>
+<ol><li>Unzip, then open <b>qr-puzzle.3mf</b> in Bambu Studio (the zip also has plain STLs).</li><li>It holds two parts: Base on filament 1 (white) and QR on filament 2 (black). Pick your AMS colors.</li><li>Print flat. Test-scan the preview first.</li></ol></div>
+</div></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/polygon-clipping@0.15.7/dist/polygon-clipping.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/earcut@2.2.4/dist/earcut.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+let TB=[],TQ=[];
+function seed(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const KP=[[0,0],[.28,.01],[.40,.03],[.44,.09],[.40,.17],[.38,.24],[.44,.30],[.5,.32],[.56,.30],[.62,.24],[.60,.17],[.56,.09],[.60,.03],[.72,.01],[1,0]];
+function tab(h){const P=[KP[0],...KP,KP[KP.length-1]],o=[];
+ for(let i=1;i<P.length-2;i++)for(let s=0;s<8;s++){const t=s/8,t2=t*t,t3=t2*t;
+  const f=k=>.5*(2*P[i][k]+(-P[i-1][k]+P[i+1][k])*t+(2*P[i-1][k]-5*P[i][k]+4*P[i+1][k]-P[i+2][k])*t2+(-P[i-1][k]+3*P[i][k]-3*P[i+1][k]+P[i+2][k])*t3);
+  o.push([f(0),f(1)*h])}
+ o.push([1,0]);return o}
+function edge(x0,y0,x1,y1,sg,h){if(!sg)return[[x0,y0],[x1,y1]];const dx=x1-x0,dy=y1-y0;
+ return tab(h).map(([u,v])=>[x0+dx*u+dy*v*sg,y0+dy*u-dx*v*sg])}
+function inset(rg,d){const L=rg.length;return rg.map((p,k)=>{const a=rg[(k+L-1)%L],b=rg[(k+1)%L],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1;return[p[0]-dy/l*d,p[1]+dx/l*d]})}
+const tri=(T,a,b,c)=>T.push(...a,...b,...c);
+function extrude(mp,z0,z1,T){for(const poly of mp){const fl=[],ho=[],pts=[];
+ poly.forEach((rg,k)=>{const p=rg.slice(0,-1);if(k)ho.push(pts.length);
+  p.forEach(q=>{pts.push(q);fl.push(q[0],q[1])});
+  for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];
+   tri(T,[a[0],a[1],z0],[b[0],b[1],z0],[b[0],b[1],z1]);tri(T,[a[0],a[1],z0],[b[0],b[1],z1],[a[0],a[1],z1])}});
+ const id=earcut(fl,ho);
+ for(let i=0;i<id.length;i+=3){let a=pts[id[i]],b=pts[id[i+1]],c=pts[id[i+2]];
+  if((b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])<0){const t=b;b=c;c=t}
+  tri(T,[a[0],a[1],z1],[b[0],b[1],z1],[c[0],c[1],z1]);tri(T,[a[0],a[1],z0],[c[0],c[1],z0],[b[0],b[1],z0])}}}
+function stl(T){const n=T.length/9,b=new ArrayBuffer(84+n*50),v=new DataView(b);v.setUint32(80,n,true);let o=84;
+ for(let i=0;i<n;i++){const t=T.slice(i*9,i*9+9),u=[t[3]-t[0],t[4]-t[1],t[5]-t[2]],w=[t[6]-t[0],t[7]-t[1],t[8]-t[2]];
+  let x=u[1]*w[2]-u[2]*w[1],y=u[2]*w[0]-u[0]*w[2],z=u[0]*w[1]-u[1]*w[0];const l=Math.hypot(x,y,z)||1;
+  [x/l,y/l,z/l,...t].forEach(q=>{v.setFloat32(o,q,true);o+=4});o+=2}return b}
+function draw(S,P,D){const cv=$('cv'),x=cv.getContext('2d'),k=cv.width/S;x.clearRect(0,0,cv.width,cv.height);
+ const path=mp=>{x.beginPath();for(const po of mp)for(const rg of po){rg.forEach((p,i)=>i?x.lineTo(p[0]*k,(S-p[1])*k):x.moveTo(p[0]*k,(S-p[1])*k));x.closePath()}};
+ x.fillStyle='#fff';x.strokeStyle='#999';x.lineWidth=1;P.forEach(mp=>{path(mp);x.fill('evenodd');x.stroke()});
+ x.fillStyle='#111';D.forEach(mp=>{path(mp);x.fill('evenodd')})}
+function build(){
+ $('msg').textContent='';
+ try{
+ const txt=$('t').value||' ',S=+$('s').value,n=Math.max(2,Math.min(8,+$('n').value|0)),B=+$('b').value,H=+$('h').value,tol=+$('g').value,sd=+$('sd').value;
+ const q=qrcode(0,$('e').value);q.addData(txt);q.make();
+ const N=q.getModuleCount(),Q=2,m=S/(N+2*Q),rects=[];
+ for(let r=0;r<N;r++){let c=0;while(c<N){if(!q.isDark(r,c)){c++;continue}let c1=c;while(c1+1<N&&q.isDark(r,c1+1))c1++;
+  const x0=(Q+c)*m,x1=(Q+c1+1)*m,yt=S-(Q+r)*m,yb=S-(Q+r+1)*m;rects.push([[[x0,yb],[x1,yb],[x1,yt],[x0,yt]]]);c=c1+1}}
+ const dark=polygonClipping.union(...rects),rn=seed(sd),c=S/n,HE=[],VE=[];
+ for(let j=0;j<=n;j++){HE[j]=[];for(let i=0;i<n;i++){const e=j==0||j==n;HE[j][i]=edge(i*c,j*c,(i+1)*c,j*c,e?0:(rn()<.5?1:-1),.85+.3*rn())}}
+ for(let j=0;j<n;j++){VE[j]=[];for(let i=0;i<=n;i++){const e=i==0||i==n;VE[j][i]=edge(i*c,j*c,i*c,(j+1)*c,e?0:(rn()<.5?1:-1),.85+.3*rn())}}
+ TB=[];TQ=[];const P=[],D=[];
+ for(let j=0;j<n;j++)for(let i=0;i<n;i++){
+  let rg=[...HE[j][i],...VE[j][i+1].slice(1),...HE[j+1][i].slice().reverse().slice(1),...VE[j][i].slice().reverse().slice(1,-1)].map(([a,b])=>[a,S-b]);
+  let ar=0;rg.forEach((p,k)=>{const o=rg[(k+1)%rg.length];ar+=p[0]*o[1]-o[0]*p[1]});if(ar<0)rg.reverse();
+  const mp=polygonClipping.union([[inset(rg,tol/2)]]);
+  extrude(mp,0,B,TB);const qm=polygonClipping.intersection(mp,dark);extrude(qm,B,B+H,TQ);P.push(mp);D.push(qm)}
+ CUR=S;draw(S,P,D);
+ $('info').innerHTML=`${N}×${N} QR modules · module ${m.toFixed(2)} mm · ${n*n} pieces of ~${c.toFixed(1)} mm`+(m<.8?'<br><span class="w">Modules are smaller than a typical 0.8 mm nozzle line. Enlarge the plate, shorten the text, or use L error correction.</span>':'');
+ }catch(err){$('msg').textContent='Could not generate: '+err.message}}
+let CUR=90;
+function meshXml(T){const m=new Map(),vs=[],ts=[];
+ const id=(x,y,z)=>{const k=x.toFixed(4)+','+y.toFixed(4)+','+z.toFixed(4);let i=m.get(k);if(i===undefined){i=vs.length;m.set(k,i);vs.push(`<vertex x="${x.toFixed(4)}" y="${y.toFixed(4)}" z="${z.toFixed(4)}"/>`)}return i};
+ for(let i=0;i<T.length;i+=9){const a=id(T[i],T[i+1],T[i+2]),b=id(T[i+3],T[i+4],T[i+5]),c=id(T[i+6],T[i+7],T[i+8]);if(a!==b&&b!==c&&a!==c)ts.push(`<triangle v1="${a}" v2="${b}" v3="${c}"/>`)}
+ return `<mesh><vertices>${vs.join('')}</vertices><triangles>${ts.join('')}</triangles></mesh>`}
+async function threeMF(){
+ const o=((+$('pb').value-CUR)/2).toFixed(3),X='<?xml version="1.0" encoding="UTF-8"?>\n',z=new JSZip();
+ z.file('[Content_Types].xml',X+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/><Default Extension="config" ContentType="text/xml"/></Types>');
+ z.file('_rels/.rels',X+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>');
+ z.file('3D/3dmodel.model',X+'<model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02"><metadata name="Application">BambuStudio-01.10.00.00</metadata><metadata name="BambuStudio:3mfVersion">1</metadata><resources>'
+  +'<object id="1" type="model">'+meshXml(TB)+'</object><object id="2" type="model">'+meshXml(TQ)+'</object>'
+  +'<object id="3" type="model"><components><component objectid="1"/><component objectid="2"/></components></object></resources>'
+  +'<build><item objectid="3" transform="1 0 0 0 1 0 0 0 1 '+o+' '+o+' 0" printable="1"/></build></model>');
+ z.file('Metadata/model_settings.config',X+'<config><object id="3"><metadata key="name" value="QR Puzzle"/><part id="1" subtype="normal_part"><metadata key="name" value="Base (white)"/><metadata key="extruder" value="1"/></part><part id="2" subtype="normal_part"><metadata key="name" value="QR (black)"/><metadata key="extruder" value="2"/></part></object></config>');
+ return z.generateAsync({type:'uint8array',compression:'DEFLATE'})}
+let dls=null;
+(async()=>{try{dls=window.claude?await claude.use('downloads'):null}catch(e){}})();
+$('go').onclick=build;
+$('dl').onclick=async()=>{
+ if(!TB.length)build();
+ if(!dls){$('msg').textContent='Downloads are not available in this view. Open the artifact in claude.ai to save files.';return}
+ try{const z=new JSZip();z.file('qr-puzzle.3mf',await threeMF());z.file('base_white.stl',stl(TB));z.file('qr_black.stl',stl(TQ));
+  const d=await z.generateAsync({type:'uint8array'});await dls.save({filename:'qr-puzzle-3mf.zip',data:d})}
+ catch(e){if(!e||e.code!=='declined')$('msg').textContent='Save failed: '+((e&&e.message)||e)}};
+build();
+</script></body></html>
